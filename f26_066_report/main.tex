@@ -423,7 +423,7 @@ Grounded-SAM does not colorize images. It supplies the masks used by routing. Th
 
 Su et al. (2020) proposed an instance-aware method for colorizing images containing multiple objects\cite{su2020instance}. A pretrained Mask R-CNN detects objects and provides bounding-box crops. One instance colorization network processes all detected crops, while a separate network processes the full image. The networks have the same architecture but different weights. A learned fusion module combines their intermediate features to predict the final colors.
 
-The authors reported improved PSNR, SSIM, and LPIPS results over the compared methods on ImageNet, COCO-Stuff, and Places205. They also found that directly blending separate object and full-image color predictions produced inconsistencies. This finding highlights the need to evaluate color consistency when combining independently processed regions.
+The authors reported improved PSNR, SSIM, and LPIPS results over the compared methods on ImageNet, COCO-Stuff, and Places205. Directly blending separate object and full-image color predictions produced inconsistencies, so color consistency needs to be evaluated when independently processed regions are combined.
 
 This work is closely related to the proposed project because both use regional processing to produce a complete color image. However, Su et al. use one instance colorization network across object types rather than separate domain experts. The proposed system will use Grounded-SAM masks to identify regions and route them to DDColor-based experts fine-tuned for people, nature, urban scenes, and animals. Their colorized outputs will be combined using soft masks. The project therefore investigates whether domain specialization improves colorization and whether new experts can be added without retraining existing ones. Object-level colorization itself is treated as established prior work.
 
@@ -433,7 +433,7 @@ The proposal identifies several public datasets for constructing domain-specific
 
 COCO provides object-level annotations and instance segmentations in complex everyday scenes \cite{ref19}, and COCO-Stuff extends these images with pixel-level labels for background classes such as sky, grass, tree, and water \cite{caesar2018cocostuff}. Because it covers both object and background classes, COCO-Stuff is the dataset used to evaluate region decomposition and routing in this project. ADE20K contains dense scene and object annotations and provides a scene-parsing benchmark covering 150 object and stuff categories \cite{ref18}, and Cityscapes provides detailed semantic and instance annotations for urban street scenes \cite{ref20}. Both are relevant candidate sources of urban and man-made training images for FYP-2.
 
-The 2025 survey by Anwar et al. provides an extensive taxonomy of colorization approaches, datasets, metrics, and evaluation protocols \cite{ref21}. It is particularly useful for the proposed project because it confirms the importance of evaluating colorization through multiple complementary measures rather than relying on a single image-quality metric.
+The 2025 survey by Anwar et al. covers colorization approaches, datasets, metrics, and evaluation protocols \cite{ref21}. It lists several complementary metrics, so this project evaluates colorization with more than one measure.
 
 
 \section{Literature Review Summary Table}
@@ -499,7 +499,7 @@ Anwar et al. \cite{ref21} & Reviews colorization methods, datasets, training met
 \end{longtable}
 }
 
-The literature demonstrates three recurring characteristics of modern colorization research. First, grayscale-to-color prediction is inherently ambiguous, motivating probabilistic, generative, or multimodal approaches. Second, semantic and contextual information is essential for preventing incorrect or visually inconsistent colors. Third, MoE research provides a mechanism for separating conflicting knowledge across specialized components.
+Grayscale-to-color mapping is ambiguous, so the reviewed work uses probabilistic, generative, or multimodal methods. Semantic and contextual information is needed to prevent incorrect or visually inconsistent colors, and MoE research provides a way to separate conflicting knowledge across specialized components.
 
 \section{Related Applications and Existing Development Systems}
 
@@ -530,11 +530,11 @@ DeepAI Image Colorizer is accessible through an application interface. Users do 
 
 \subsection{Identification of Research and Technological Gap}
 
-The reviewed literature establishes substantial progress in automatic image colorization. CNN based methods demonstrated practical automatic color prediction, transformer approaches improved long range reasoning, generative priors improved color diversity, diffusion models introduced powerful multimodal image generation, and recent systems such as DDColor improved semantic and perceptual quality.
+CNN based methods demonstrated practical automatic color prediction. Transformer approaches improved long range reasoning. Generative priors improved color diversity, diffusion models introduced multimodal generation, and recent systems such as DDColor improved semantic and perceptual quality.
 
-Nevertheless, the dominant colorization formulation remains based on a single general purpose model. The proposal identifies the underlying issue as the need for one model to approximate color distributions across substantially different visual domains.
+The dominant colorization formulation still uses one general purpose model. A single model has to approximate color distributions across substantially different visual domains.
 
-Mixture of Experts research provides evidence that conflicting knowledge can be separated among specialized experts. RS-MoEGAN is particularly relevant because it uses expert routing for different visual generation requirements \cite{ref16}, while Gamma demonstrates domain aware experts in image assessment \cite{ref15}.
+Mixture of Experts separates conflicting knowledge among specialized experts. RS-MoEGAN uses expert routing for different visual generation requirements \cite{ref16}. Gamma demonstrates domain aware experts in image assessment \cite{ref15}.
 
 However, the reviewed literature does not establish a directly equivalent system that combines the following components:
 
@@ -552,7 +552,7 @@ However, the reviewed literature does not establish a directly equivalent system
     \item Addition of new experts through new prompts without modifying or retraining existing experts.
 \end{enumerate}
 
-This combination represents the technological gap addressed by the proposed development. The project therefore does not attempt to introduce colorization itself as a new problem. Instead, it investigates whether domain specialization through semantic region level Mixture of Experts routing can improve the handling of heterogeneous photographs compared with a monolithic colorization approach.
+The project investigates whether domain specialization through semantic region level Mixture of Experts routing can improve the handling of heterogeneous photographs compared with a monolithic colorization approach.
 
 \section{Conclusion}
 
@@ -1830,16 +1830,16 @@ The files and configuration entries changed to add the expert will also be recor
 
 \section{Conclusion}
 
-This chapter described the implemented regional pipeline and the remaining specialist-training protocol. Grounded-SAM decomposes the image, a label lookup selects expert slots, contextual crops receive chrominance predictions, and mask weights combine them with the supplied grayscale lightness. E1--E4 evaluate decomposition, routing, pretrained baselines, and reconstruction with shared weights. Independent domain fine-tuning and a trained fifth-expert demonstration remain for FYP-2. The next chapter presents the system architecture and component design.
+Grounded-SAM decomposes the image, a label lookup selects expert slots, contextual crops receive chrominance predictions, and mask weights combine them with the supplied grayscale lightness. E1--E4 evaluate decomposition, routing, pretrained baselines, and reconstruction with shared weights. Independent domain fine-tuning and a trained fifth-expert demonstration remain for FYP-2.
 
 \chapter{High-Level and Low-Level Design}
 \label{ch:design}
-This chapter presents the design of the system that realizes the method described in Chapter~\ref{ch:method}. It begins with an overview of the system and its basic design approach (Section~\ref{sec:sysoverview}). It then states the assumptions, constraints, and goals that shaped the design (Section~\ref{sec:considerations}). The architecture is described next, from the top-level components down to the subsystems and their interactions (Section~\ref{sec:architecture}), followed by the strategies behind the main design decisions (Section~\ref{sec:strategies}). The low-level design is given as a class diagram with descriptions of its classes (Section~\ref{sec:classdiagram}), and the chapter closes with the policies and tactics that govern implementation details such as configuration, testing, and source organization (Section~\ref{sec:policies}).
+The design realizes the method of Chapter~\ref{ch:method} through the system overview (Section~\ref{sec:sysoverview}), design considerations (Section~\ref{sec:considerations}), the architecture from top-level components to subsystems (Section~\ref{sec:architecture}), the architectural strategies (Section~\ref{sec:strategies}), the low-level class diagram (Section~\ref{sec:classdiagram}), and the implementation policies and tactics for configuration, testing, and source organization (Section~\ref{sec:policies}).
 
 \section{System Overview}
 \label{sec:sysoverview}
 
-This section gives an overview of the system. It describes the purpose and functionality of the framework, the basic design approach, and the inputs, outputs, and users of the pipeline, before the following sections detail the architecture and its subsystems.
+The framework's purpose and functionality, basic design approach, and inputs, outputs, and users define the system overview. The architecture and its subsystems are covered in the following sections.
 
 \subsection{Purpose and Functionality}
 
@@ -1883,7 +1883,7 @@ The system is organized as a pipeline of stages, and each stage is implemented a
     \end{tabular}
 \end{table}
 
-Three decisions define the design. First, domain experts are the only models intended for project-specific fine-tuning; detection and segmentation remain pretrained and frozen. No fine-tuning was completed in FYP-1. Second, each slot can hold an independent checkpoint even though the current experiments use shared pretrained weights. Third, the planned web interface remains separate from the Python pipeline, so evaluation scripts and the CLI can run inference without a server.
+Only the domain experts are intended for project-specific fine-tuning; detection and segmentation stay pretrained and frozen. No fine-tuning was completed in FYP-1. Each slot can hold an independent checkpoint, although the current experiments use shared pretrained weights. The planned web interface stays separate from the Python pipeline, so evaluation scripts and the CLI can run inference without a server.
 
 \subsection{Inputs, Outputs, and Users}
 
@@ -1897,7 +1897,7 @@ The planned integrated interface is deliberately minimal: image upload, a way to
 \section{Design Considerations}
 \label{sec:considerations}
 
-This section describes the assumptions, constraints, goals, and development approach that were settled before the design was fixed.
+The design was fixed after the assumptions, constraints, goals, and development approach were settled.
 
 \subsection{Assumptions and Dependencies}
 
@@ -1953,7 +1953,7 @@ Two other approaches were considered. A waterfall model, in which the complete d
 \section{System Architecture}
 \label{sec:architecture}
 
-This section describes how the functionality of the system is divided among components, how the components cooperate, and how the system relates to the models and data outside it. The components follow the stages of the method in Chapter~\ref{ch:method}.
+The components follow the stages of the method in Chapter~\ref{ch:method}.
 
 \subsection{Architecture Overview}
 
@@ -2001,7 +2001,7 @@ The interfaces above describe ownership-based routing. E1/E2 evaluate disjoint o
 
 \subsection{Subsystem Architecture}
 
-This subsection describes the subsystems that make up the architecture and how they interact. For each subsystem it gives the responsibilities and the interfaces that the controller uses to call it in sequence.
+Each subsystem has defined responsibilities and interfaces that the controller uses to call it in sequence.
 
 \subsubsection{Region Decomposition}
 
@@ -2098,7 +2098,7 @@ The system is divided along the stages of the method, and each subsystem has one
 \section{Architectural Strategies}
 \label{sec:strategies}
 
-This section describes the main decisions that shaped the architecture, the reasons for them, and the alternatives that were considered. The decisions follow the goals of Section~\ref{sec:considerations}.
+The decisions follow the goals of Section~\ref{sec:considerations}.
 
 \subsection{Staged Pipeline with a Central Controller}
 
@@ -2160,7 +2160,7 @@ Figure~\ref{fig:classdiagram} shows the classes. The upper part contains the int
 \section{Policies and Tactics}
 \label{sec:policies}
 
-This section describes the policies and tactics that guide the implementation. It covers the tools and libraries, coding conventions, testing, reproducibility and maintenance, and traceability from requirements to code and tests.
+The implementation is guided by policies and tactics for tools and libraries, coding conventions, testing, reproducibility and maintenance, and traceability from requirements to code and tests.
 
 \subsection{Tools and Libraries}
 
@@ -2201,16 +2201,16 @@ Table~\ref{tab:traceability} relates each project objective to the components th
 
 \section{Conclusion}
 
-This chapter presented the pipeline architecture, component interfaces, and strategies for modularity, extensibility, and resource-aware execution. The core pipeline and evaluation tooling are implemented. Independent expert training and the Next.js/FastAPI interface remain planned extensions, and the current reconstruction uses working grayscale lightness. The next chapter describes the implementation; Chapter~\ref{ch:results} reports the experiments.
+The core pipeline and evaluation tooling are implemented. Independent expert training and the Next.js/FastAPI interface remain planned extensions, and the current reconstruction uses working grayscale lightness. Chapter~\ref{ch:results} reports the experiments.
 
 
 
 \chapter{Implementation and Test Cases}
 \label{ch:implementation}
-This chapter describes the implementation of the region-based Mixture-of-Experts colorization pipeline and the evaluation tooling. It covers the five pipeline stages (decomposition, routing, extraction, colorization, blending), the configuration system, the web interface prototype, the E4 ablation runner, the extensibility mechanism, and the evaluation metrics with fixed test sets. The implementation follows the design of Chapter~\ref{ch:design} and produces the experimental results reported in Chapter~\ref{ch:results}.
+The implementation includes the five pipeline stages (decomposition, routing, extraction, colorization, blending), the configuration system, the web interface prototype, the E4 ablation runner, the extensibility mechanism, and the evaluation metrics with fixed test sets. It follows the design of Chapter~\ref{ch:design} and produces the experimental results reported in Chapter~\ref{ch:results}.
 
 \section{Implementation}
-This section describes the implemented five-stage pipeline: decomposition, routing, extraction, colorization, and blending/reconstruction. NumPy supports the deterministic processing logic, while PyTorch and pretrained-model libraries support neural inference. Synthetic inputs and model stand-ins allow CPU testing of the surrounding logic; actual decomposition and DDColor inference require the relevant model dependencies. A CLI runs the pipeline, and a separate HTML concept demonstrates the intended interface. Full Next.js/FastAPI integration, domain fine-tuning, and the trained fifth-expert evaluation remain for FYP-2.
+The implemented five-stage pipeline is decomposition, routing, extraction, colorization, and blending/reconstruction. NumPy supports the deterministic processing logic, while PyTorch and pretrained-model libraries support neural inference. Synthetic inputs and model stand-ins allow CPU testing of the surrounding logic; actual decomposition and DDColor inference require the relevant model dependencies. A CLI runs the pipeline, and a separate HTML concept demonstrates the intended interface. Full Next.js/FastAPI integration, domain fine-tuning, and the trained fifth-expert evaluation remain for FYP-2.
 \subsection{Platform and Tools}
 The decomposition and routing stages are written in Python as part of a single package, \texttt{colorize}, which the three team members share through one GitHub repository. The code is split deliberately into two kinds of modules. Modules that call the pretrained models (loading the detector and the segmenter, running them on an image) are kept in one file. Everything else, namely detection filtering, fragment merging, routing, overlap resolution and the evaluation arithmetic, is plain NumPy. This makes that logic testable on any machine without a GPU, and it also means the models are loaded only when the first image is processed, not when the code is imported.
  
@@ -3149,23 +3149,7 @@ Ten of the twelve requirements have automated test evidence for their implemente
 \fi
 
 \section{Conclusion}
-This chapter described the implementation of the region-based Mixture-of-Experts
-colorization pipeline. The five processing stages (decomposition, routing,
-extraction, colorization and blending/reconstruction) are implemented as
-separate modules, with NumPy supporting the deterministic logic and PyTorch
-and pretrained-model wrappers supporting neural inference. Configuration and
-shared data structures hold the prompts, label-to-domain mapping, expert
-registry and exchanged data types used across the stages. A command-line
-interface runs inference, and a standalone HTML concept shows the intended
-interaction; full Next.js/FastAPI integration remains for FYP-2. The E4 runner
-shares predicted chrominance canvases across ablations and writes append-only
-CSV records that support resumability. Extensibility is data-driven, so adding
-a domain requires prompts, a mapping entry and a checkpoint rather than changes
-to the existing experts. The evaluation tooling provides image-quality metrics,
-fixed COCO test sets with annotation validation, CSV result handling and
-plotting. The implemented components follow the design of Chapter~\ref{ch:design};
-independently trained domain experts and the integrated web interface remain
-planned extensions.
+The region-based Mixture-of-Experts colorization pipeline is implemented as five separate processing modules: decomposition, routing, extraction, colorization and blending/reconstruction. NumPy supports the deterministic logic; PyTorch and pretrained-model wrappers support neural inference. Configuration and shared data structures hold the prompts, label-to-domain mapping, expert registry and exchanged data types used across the stages. A command-line interface runs inference, and a standalone HTML concept shows the intended interaction; full Next.js/FastAPI integration remains for FYP-2. The E4 runner shares predicted chrominance canvases across ablations and writes append-only CSV records that support resumability. Extensibility is data-driven, so adding a domain requires prompts, a mapping entry and a checkpoint rather than changes to the existing experts. The evaluation tooling provides image-quality metrics, fixed COCO test sets with annotation validation, CSV result handling and plotting. The implemented components follow the design of Chapter~\ref{ch:design}; independently trained domain experts and the integrated web interface remain planned extensions.
 \iffalse
 \chapter{User Manual}
 \label{ch:user-manual}
@@ -3175,19 +3159,12 @@ planned extensions.
 
 \chapter{Experimental Results and Discussion}
 \label{ch:results}
-This chapter presents the experimental evaluation of the colorization
-pipeline. It reports decomposition and routing performance, compares the
-whole-image colorization baselines, and discusses how errors in early stages
-can affect the final output. Conclusions are limited to the datasets,
-subsets, and model conditions evaluated in this work.
+The evaluation reports decomposition and routing performance, compares the whole-image colorization baselines, and discusses how errors in early stages can affect the final output. Conclusions are limited to the datasets, subsets, and model conditions evaluated in this work.
 
 \section{Experimental Setup}
 \label{sec:experimental-setup}
 
-This section records the data, models, metrics and run configuration shared by
-the four experiments. The experiment-specific protocols and results are given
-in Sections~\ref{sec:e1-decomposition}--\ref{sec:e4-ablation}; this section
-describes what was actually executed.
+The four experiments share data, models, metrics, and run configuration. Experiment-specific protocols and results are in Sections~\ref{sec:e1-decomposition}--\ref{sec:e4-ablation}.
 
 \paragraph{Datasets and splits.}
 Two dataset families were used. Region decomposition and routing were evaluated
@@ -3490,16 +3467,16 @@ Urban & 162 & 108 & 0.667 \\ \hline
 \end{figure}
  
 \subsection{Discussion}
-\paragraph{Overall accuracy and its composition.} Overall, 92.2\% of the evaluated regions were sent to the right domain. This figure is dominated by the people domain, which holds 60\% of the regions and is routed almost perfectly (99.5\%). The average of the four domain accuracies is lower, 81.7\%, because animals (68.1\%) and urban scenes (66.7\%) are much weaker. Both numbers should be given when the result is quoted.
+\paragraph{Overall accuracy and its composition.} A total of 92.2\% of the evaluated regions were sent to the right domain. The figure is dominated by the people domain, which holds 60\% of the regions and is routed almost perfectly (99.5\%). The average of the four domain accuracies is lower, 81.7\%, because animals (68.1\%) and urban scenes (66.7\%) are much weaker. The two numbers measure different things: the share of all regions routed correctly and the average across the four domains.
  
 \paragraph{Where the errors are.} There are 160 incorrect regions. The largest group is regions with animal content that were sent to the people expert (65 regions, 31\% of all animal regions), followed by urban regions sent to the people expert (33 regions, 20\% of all urban regions) and urban regions sent to nature (20). As a result, 110 of the 1327 regions that would reach the people expert contain mostly something else. The most frequent cases among regions sent to the people expert have the dominant ground-truth class building (33), zebra (12), cat (12), tree (9) and bird (8). A breakdown of the regions sent to the people expert by prompt label separates two causes. The prompt \textit{face} produced 61 of the 110 incorrect regions (error rate 17.7\% of 345 regions, against 5.0\% of 982 regions for \textit{person}), and it accounts for 58 of the 65 animal regions sent to the people expert, mostly cats, zebras, giraffes and dogs. The urban errors have a different source: 31 of the 33 urban regions sent to the people expert came from the prompt \textit{person}, and their dominant ground-truth class is building-other. Among the excluded regions sent to the people expert, \textit{face} fired on objects such as teddy bears and bottles, and \textit{person} on clothes, sea, walls and fences. This is consistent with the toys and the zebra head seen in the example figures. The breakdown shows which prompt produced each error, but it does not show why the prompt fired on these regions; the effect of restricting or removing \textit{face} was not tested and is left to FYP-2.
  
 \paragraph{Excluded regions.} A quarter of the routed regions could not be scored because their dominant class is outside all domains. The most frequent classes are wall-concrete (89 regions), clothes (36), sea (32), ceiling (26), fence (24), other wall (21), train (18), teddy bear (16) and television (16), and 41 regions have no labeled pixel at all. These are regions where a prompt matched something outside the intended classes, and for them the experiment cannot say whether the routing was sensible. Some of them, such as clothes, would arguably belong to the people domain; the mapping was kept as defined and was not widened to improve the score.
  
-\paragraph{Limits of the measurement.} Three points limit how far the result can be generalized. First, the accuracy measures the detector and the mapping together, so it cannot say which of the two is responsible for an error. Second, every region counts equally, whatever its size, so a small misrouted region and a large one weigh the same. Third, a region is judged by its dominant ground-truth class, so a region that mixes two classes is scored as if it were pure. The 47 discarded regions (1.7\% of all regions) show that unroutable labels are rare.
+\paragraph{Limits of the measurement.} The accuracy measures the detector and the mapping together, so it cannot say which of the two is responsible for an error. Every region counts equally, whatever its size, so a small misrouted region and a large one weigh the same. A region is judged by its dominant ground-truth class, so a region that mixes two classes is scored as if it were pure. The 47 discarded regions (1.7\% of all regions) show that unroutable labels are rare.
  
 \subsection{Summary of E1 and E2}
-Taken together, the two experiments show that the first two stages work well where they produce output and lose most of their quality through missing coverage. Routing is highly accurate for people and nature, and weaker for animals and urban scenes. The tuning of the minimum score gave the largest improvement, and its best value lay at the edge of the tested range, so wider tuning is a promising next step (Section~\ref{sec:future-work}).
+The first two stages work well where they produce output and lose most of their quality through missing coverage. Routing is highly accurate for people and nature, and weaker for animals and urban scenes. Tuning the minimum score gave the largest improvement, and its best value lay at the edge of the tested range. Wider tuning of the minimum score is planned for FYP-2 (Section~\ref{sec:future-work}).
 
 
 \section{E3: Whole-Image Baselines}
@@ -3700,10 +3677,7 @@ specialization because all four pipeline slots use the same pretrained
 DDColor-T checkpoint. DDColor-L is a separate whole-image baseline, not a
 domain expert. The experiments are limited by the 20-image E3 sets, the
 COCO-to-domain category mapping, possible sensitivity to model resolution and
-preprocessing, and the small one-at-a-time parameter sweep in E1. The E3 FID
-values are preliminary because each set has only 20 samples. Full evaluation
-of the pipeline's effect is now supported by the E4 results alongside E1
-and E2.
+preprocessing, and the small one-at-a-time parameter sweep in E1. The E3 FID values are preliminary because each set has only 20 samples. E4 adds the regional-processing and reconstruction comparison alongside E1 and E2, with ablations limited to the tested margins, blending modes, smoothing widths, and mask options.
 
 \section{Overall Discussion}
 \label{sec:overall-discussion}
