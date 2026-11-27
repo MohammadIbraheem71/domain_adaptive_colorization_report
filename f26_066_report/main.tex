@@ -142,7 +142,7 @@ The project relates to SDG 11, Target 11.4, by supporting supplementary colorize
 \chapter{Introduction}
 Image colorization involves assigning plausible colors to grayscale images while preserving their visual structure. It has applications in presenting historical photographs, producing digital media, and supporting visual interpretation \cite{ref21}. However, grayscale images do not contain enough information to determine the original colors of every object. Different colors may have similar brightness values, making colorization an underconstrained problem with several plausible outputs \cite{ref1,ref11}. Existing research identifies this ambiguity as a source of incorrect semantic colors and limited color richness in automatically colorized images \cite{ref1,ref9}.
 
-Recent approaches have explored how semantic understanding and visual context can improve colorization \cite{ref2,ref9,ref11}. DDColor \cite{ref9} combines a pixel decoder with a query-based color decoder to connect spatial features with semantic color representations and reduce color bleeding. Its findings demonstrate the importance of considering both image structure and object meaning when predicting colors. Nevertheless, these findings do not establish that a single model is inherently incapable of handling multiple domains; rather, they motivate further investigation into alternative ways of organizing colorization expertise.
+Recent approaches have explored how semantic understanding and visual context can improve colorization \cite{ref2,ref9,ref11}. DDColor \cite{ref9} combines a pixel decoder with a query-based color decoder to connect spatial features with semantic color representations and reduce color bleeding. Its findings show that both image structure and object meaning matter when predicting colors and motivate further investigation into alternative ways of organizing colorization expertise.
 
 The project, Mixture of Experts Framework for Domain Adaptive Colorization, investigates a region-based alternative. The implemented pipeline identifies semantic regions, routes them to slots for portraits and people, nature and landscapes, urban and man-made scenes, and animals, and combines their crop predictions into one image. FYP-1 evaluates this architecture with shared pretrained weights. FYP-2 will test whether separately fine-tuned experts improve domain-specific color quality and semantic consistency while maintaining coherence across the photograph.
 
@@ -381,7 +381,7 @@ Fedus, Zoph, and Shazeer developed the Switch Transformer to simplify sparse exp
 
 Switch Transformers show that expert routing can work in practice when the router is designed carefully. The architecture handles conditional computation at the token level. It was not built for semantic image-region colorization.
 
-The framework defines experts by photographic domain. It routes semantically decomposed regions to those experts. That is the project\textquotesingle s intended contribution.
+The framework defines experts by photographic domain. It routes semantically decomposed regions to those experts.
 
 \subsubsection{Mixture of a Million Experts}
 
@@ -415,9 +415,9 @@ This subsection reviews the segmentation and region-aware colorization work that
 
 Ren et al. introduced Grounded-SAM, an assembly of Grounding DINO and the Segment Anything Model that enables open-vocabulary detection and promptable segmentation \cite{ref17}. The system can identify and segment regions according to textual prompts, providing a flexible mechanism for extracting semantically meaningful regions from images.
 
-This capability is particularly suitable for the proposed architecture. The project proposal specifies predefined textual prompts such as person, animal, building, sky, and vegetation and uses the resulting masks to determine which expert should process each region.
+The proposal specifies predefined textual prompts such as person, animal, building, sky, and vegetation. Grounded-SAM returns masks for those regions. The framework uses each mask to choose the expert for that region.
 
-A limitation is that Grounded-SAM itself is not a colorization system. Its purpose in the proposed architecture is therefore infrastructural: it supplies the semantic decomposition required by the routing mechanism. The proposed project investigates whether this decomposition can serve as the basis for domain-specialized colorization.
+Grounded-SAM does not colorize images. It supplies the masks used by routing. The project investigates whether this decomposition can form the basis for domain-specialized colorization.
 
 \subsubsection{Instance-Aware Image Colorization}
 
