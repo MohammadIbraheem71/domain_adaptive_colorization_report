@@ -3866,9 +3866,6 @@ first two stages, which will be investigated alongside the work above.
 
 \paragraph{Broaden the evaluation.} The experiments should be repeated on the whole validation split, and on a second dataset with different annotations such as ADE20K, to see whether the selected parameters and the routing accuracy hold. The routing accuracy could also be reported weighted by region area, and with the class mapping widened to include classes such as clothes, so that more regions can be scored.
 
-\paragraph{Consider a learned router.} The fixed lookup is simple and is correct for most regions. If the errors above cannot be removed by better prompts, a small learned classifier on the region content could replace it, at the cost of one more trained component.
-
-
 \section{Final Conclusion}
 \label{sec:final-conclusion}
 This work implements a region-based, domain-routed colorization pipeline and evaluates decomposition, routing, pretrained whole-image baselines, and component ablations. It identifies incomplete coverage and uneven routing as limitations. E4 demonstrates end-to-end operation with shared pretrained experts and trade-offs against whole-image DDColor-T: improved PSNR and color-error measures, but slightly worse SSIM and LPIPS. The experiments do not yet establish a benefit from learned domain specialization. FYP-2 will address that question through independent expert fine-tuning, the pooled-data comparison, a trained fifth-expert demonstration, and broader reproducible evaluation, together with the planned web integration.
